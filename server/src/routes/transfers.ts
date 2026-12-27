@@ -15,8 +15,9 @@ function registerTransferParser(app: FastifyInstance) {
     app.decorateRequest('transferBytes', null);
     const parse = app.getDefaultJsonParser('error', 'error');
     app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (request, bytes, done) => {
-        if (typeof bytes === 'string' || !isUtf8(bytes))
+        if (typeof bytes === 'string' || !isUtf8(bytes)) {
             return done(Object.assign(new Error('Invalid UTF-8'), { statusCode: 400 }));
+        }
         request.transferBytes = bytes;
         parse(request, bytes.toString('utf8'), done);
     });
@@ -33,7 +34,9 @@ function readTransfer(request: TokenRequest, reply: FastifyReply) {
 
     try {
         const payload = request.server.transfers.read(token);
-        if (!payload) reply.code(404).send('Route unavailable or expired');
+        if (!payload) {
+            reply.code(404).send('Route unavailable or expired');
+        }
         return payload;
     } catch {
         reply.code(503).send('Storage unavailable');
@@ -47,10 +50,14 @@ const transfers: FastifyPluginAsync = async app => {
         '/api/routes',
         { schema: { body: transferBodySchema }, config: { pool: 'uploads' } },
         async (req, reply) => {
-            if (!req.transferBytes) return reply.code(400).send('Invalid route');
+            if (!req.transferBytes) {
+                return reply.code(400).send('Invalid route');
+            }
             try {
                 const result = app.transfers.save(req.transferBytes);
-                if (!result) return reply.code(429).send('Try again later');
+                if (!result) {
+                    return reply.code(429).send('Try again later');
+                }
                 return reply.code(201).send(result);
             } catch {
                 return reply.code(503).send('Storage unavailable');
@@ -60,12 +67,16 @@ const transfers: FastifyPluginAsync = async app => {
 
     app.get('/api/routes/:token', async (request: TokenRequest, reply) => {
         const payload = readTransfer(request, reply);
-        if (!payload) return reply;
+        if (!payload) {
+            return reply;
+        }
         return reply.type('application/json').send(payload);
     });
 
     app.get('/r/:token', async (request: TokenRequest, reply) => {
-        if (!readTransfer(request, reply)) return reply;
+        if (!readTransfer(request, reply)) {
+            return reply;
+        }
         const url = `${app.config.origin}/r/${request.params.token}`;
         return reply
             .header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")

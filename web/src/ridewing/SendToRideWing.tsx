@@ -29,7 +29,9 @@ export default function SendToRideWing({ path, initialName = 'Cycling route' }: 
 
     async function send(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (sending || !name.trim()) return;
+        if (sending || !name.trim()) {
+            return;
+        }
 
         setSending(true);
         setError('');
@@ -49,7 +51,9 @@ export default function SendToRideWing({ path, initialName = 'Cycling route' }: 
     }
 
     async function copyLink() {
-        if (!transfer) return;
+        if (!transfer) {
+            return;
+        }
         try {
             await navigator.clipboard.writeText(transfer.url);
             setCopyStatus('Link copied.');
@@ -71,7 +75,9 @@ export default function SendToRideWing({ path, initialName = 'Cycling route' }: 
                 aria-labelledby={titleId}
                 onClose={() => button.current?.focus()}
                 onCancel={event => {
-                    if (sending) event.preventDefault();
+                    if (sending) {
+                        event.preventDefault();
+                    }
                 }}
             >
                 <header className={styles.header}>

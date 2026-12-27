@@ -5,16 +5,22 @@ const UPSTREAM_TIMEOUT_MS = 35_000;
 const extension = '<link rel="stylesheet" href="/ridewing.css"><script defer src="/ridewing.js"></script>';
 
 async function injectRideWingAssets(response: Response) {
-    if (!response.body) return;
+    if (!response.body) {
+        return;
+    }
     const chunks: Uint8Array[] = [];
     let size = 0;
     for await (const chunk of response.body) {
         size += chunk.length;
-        if (size >= MAX_HTML_BYTES) return;
+        if (size >= MAX_HTML_BYTES) {
+            return;
+        }
         chunks.push(chunk);
     }
     const html = Buffer.concat(chunks).toString();
-    if (html.includes('</head>')) return html.replace('</head>', extension + '</head>');
+    if (html.includes('</head>')) {
+        return html.replace('</head>', extension + '</head>');
+    }
 }
 
 export async function proxyGraphHopper(path: string, req: FastifyRequest, reply: FastifyReply) {
@@ -39,7 +45,9 @@ export async function proxyGraphHopper(path: string, req: FastifyRequest, reply:
 
         if (path === '/maps/' || path === '/maps/index.html') {
             const html = await injectRideWingAssets(response);
-            if (!html) return reply.code(502).send('Unsupported Maps page');
+            if (!html) {
+                return reply.code(502).send('Unsupported Maps page');
+            }
             return reply.type('text/html; charset=utf-8').send(html);
         }
 

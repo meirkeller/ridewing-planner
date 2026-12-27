@@ -14,9 +14,13 @@ declare module 'fastify' {
 }
 
 function origin(value: string | undefined, secure: boolean) {
-    if (!value || !/^https?:\/\/[^/?#\\\s@]+\/?$/.test(value)) throw new Error('Expected a server origin');
+    if (!value || !/^https?:\/\/[^/?#\\\s@]+\/?$/.test(value)) {
+        throw new Error('Expected a server origin');
+    }
     const url = new URL(value);
-    if (secure && url.protocol !== 'https:') throw new Error('PUBLIC_URL requires HTTPS');
+    if (secure && url.protocol !== 'https:') {
+        throw new Error('PUBLIC_URL requires HTTPS');
+    }
     return url.origin;
 }
 
@@ -33,7 +37,9 @@ function parseRouteTtl(value: string) {
         total += Number(n) * millisecondsPerUnit[unit];
         return '';
     });
-    if (rest !== '' || total < 1_000 || total > 86_400_000) throw new Error('Invalid ROUTE_TTL');
+    if (rest !== '' || total < 1_000 || total > 86_400_000) {
+        throw new Error('Invalid ROUTE_TTL');
+    }
     return total;
 }
 

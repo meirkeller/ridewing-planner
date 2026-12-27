@@ -44,7 +44,9 @@ test('sends the selected path and shows its temporary QR link', async ({ page, c
     const errors: Error[] = [];
     page.on('pageerror', error => errors.push(error));
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    if (!process.env.PLANNER_URL) await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, request => request.abort());
+    if (!process.env.PLANNER_URL) {
+        await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, request => request.abort());
+    }
     await page.route('**/info?*', request =>
         request.fulfill({
             json: { bbox, profiles: [{ name: 'bike' }], version: '11.1', elevation: true, encoded_values: {} },
@@ -83,7 +85,7 @@ test('sends the selected path and shows its temporary QR link', async ({ page, c
         );
     }
     await page.goto('/maps/?point=31.7801,35.2137&point=31.7773,35.224&profile=bike');
-    if (!process.env.PLANNER_URL)
+    if (!process.env.PLANNER_URL) {
         await page.evaluate(
             paths => {
                 const list = document.querySelector('ul')!;
@@ -113,6 +115,7 @@ test('sends the selected path and shows its temporary QR link', async ({ page, c
             },
             [firstPath, secondPath],
         );
+    }
     await expect(page.getByText('Send to RideWing', { exact: true }).first()).toBeVisible();
     await page.getByText('Via Garden lane').click();
     const send = page.getByRole('button', { name: 'Send to RideWing' });

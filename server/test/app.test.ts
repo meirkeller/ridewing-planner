@@ -76,7 +76,9 @@ it('retains exact bytes and hashed tokens across restarts and expires at the bou
             expect(download.headers['cache-control']).toBe('no-store');
         }
         vi.setSystemTime(new Date(expiresAt));
-        for (const request of [landing, path]) expect((await app.inject(request)).statusCode).toBe(404);
+        for (const request of [landing, path]) {
+            expect((await app.inject(request)).statusCode).toBe(404);
+        }
         vi.advanceTimersByTime(60000);
         expect(db.prepare('SELECT * FROM routes').all()).toHaveLength(0);
     } finally {
@@ -142,7 +144,9 @@ it('preserves bookmarks, injects Maps and limits simultaneous routing separately
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
     try {
         const addr = server.address();
-        if (!addr || typeof addr === 'string') throw Error('Missing port');
+        if (!addr || typeof addr === 'string') {
+            throw Error('Missing port');
+        }
         env.GRAPHHOPPER_URL = 'http://127.0.0.1:' + addr.port;
         const q = '?point=1%2C2&point=3%2C4';
         expect((await app.inject('/' + q)).headers.location).toBe('/maps/' + q);
@@ -163,7 +167,9 @@ it('preserves bookmarks, injects Maps and limits simultaneous routing separately
         expect((await route()).statusCode).toBe(429);
         expect((await upload()).statusCode).toBe(201);
         pending.forEach(finish => finish());
-        for (const r of await batch) expect(r.body).toBe('{}');
+        for (const r of await batch) {
+            expect(r.body).toBe('{}');
+        }
     } finally {
         server.closeAllConnections();
         server.close();

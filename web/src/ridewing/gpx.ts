@@ -13,8 +13,9 @@ function children(node: Element, tag: string) {
 
 function decimal(text: string | null, limit: number) {
     const value = text?.trim() ?? '';
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) || Math.abs(Number(value)) > limit)
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) || Math.abs(Number(value)) > limit) {
         throw new Error('Check the coordinates and elevation in this GPX file.');
+    }
     return Number(value);
 }
 
@@ -29,7 +30,9 @@ function metres([x, y]: number[], [lon, lat]: number[]) {
 // Split the section with the largest deviation first, preserving bends and loop endpoints.
 // Limit the number of draggable stops and the size of the Maps URL.
 function stops(points: number[][], route: boolean) {
-    if (route && points.length <= 24) return points;
+    if (route && points.length <= 24) {
+        return points;
+    }
     const indices = [0, points.length - 1];
     while (indices.length < 24) {
         let best = indices.length === 2 && Math.hypot(...points[points.length - 1].slice(0, 2)) < 20 ? 0 : 20 ** 2,
@@ -52,7 +55,9 @@ function stops(points: number[][], route: boolean) {
                 }
             }
         }
-        if (!split) break;
+        if (!split) {
+            break;
+        }
         indices.splice(slot, 0, split);
     }
     return indices.map(i => points[i]);
@@ -62,7 +67,9 @@ function course(name: string, nodes: Element[], route: boolean): Course {
     const coords = nodes.map(node => {
         const point = [decimal(node.getAttribute('lon'), 180), decimal(node.getAttribute('lat'), 90)];
         const ele = children(node, 'ele')[0];
-        if (ele) point.push(decimal(ele.textContent, 100000));
+        if (ele) {
+            point.push(decimal(ele.textContent, 100000));
+        }
         return point;
     });
     let distance = 0,
@@ -80,7 +87,9 @@ function course(name: string, nodes: Element[], route: boolean): Course {
         if (i) {
             const prev = coords[i - 1];
             distance += metres(prev, point);
-            if (elevation) ascend += Math.max(0, point[2] - prev[2]);
+            if (elevation) {
+                ascend += Math.max(0, point[2] - prev[2]);
+            }
             x += (((point[0] - prev[0] + 540) % 360) - 180) * lonScale;
             y -= (point[1] - prev[1]) * scale;
             left = Math.min(x, left);
@@ -118,16 +127,24 @@ function course(name: string, nodes: Element[], route: boolean): Course {
 }
 
 export async function readGPX(file: File) {
-    if (file.size > 16 * 1024 * 1024) throw new Error('Choose a GPX file up to 16 MB.');
+    if (file.size > 16 * 1024 * 1024) {
+        throw new Error('Choose a GPX file up to 16 MB.');
+    }
     const xml = await file.text();
-    if (/<!DOCTYPE/i.test(xml)) throw new Error('GPX files with document type declarations are unsupported.');
+    if (/<!DOCTYPE/i.test(xml)) {
+        throw new Error('GPX files with document type declarations are unsupported.');
+    }
     const doc = new DOMParser().parseFromString(xml, 'application/xml');
     const root = doc.documentElement;
-    if (root.localName !== 'gpx' || doc.querySelector('parsererror')) throw new Error('Choose a valid GPX file.');
+    if (root.localName !== 'gpx' || doc.querySelector('parsererror')) {
+        throw new Error('Choose a valid GPX file.');
+    }
     const courses: Course[] = [];
     let count = 0;
     for (const part of Array.from(root.children)) {
-        if (part.namespaceURI !== root.namespaceURI || !['trk', 'rte'].includes(part.localName)) continue;
+        if (part.namespaceURI !== root.namespaceURI || !['trk', 'rte'].includes(part.localName)) {
+            continue;
+        }
         const route = part.localName === 'rte';
         const name =
             children(part, 'name')[0]?.textContent?.trim() || file.name.replace(/\.gpx$/i, '') || 'Cycling route';
@@ -135,13 +152,20 @@ export async function readGPX(file: File) {
         segments.forEach((segment, i) => {
             const nodes = children(segment, route ? 'rtept' : 'trkpt');
             count += nodes.length;
-            if (count > 50000) throw new Error('Choose a GPX file with at most 50,000 points.');
-            if (nodes.length < 2) return;
+            if (count > 50000) {
+                throw new Error('Choose a GPX file with at most 50,000 points.');
+            }
+            if (nodes.length < 2) {
+                return;
+            }
             const result = course(segments.length > 1 ? name + ' · Segment ' + (i + 1) : name, nodes, route);
-            if (result.path.distance >= 10) courses.push(result);
+            if (result.path.distance >= 10) {
+                courses.push(result);
+            }
         });
     }
-    if (!courses.length)
+    if (!courses.length) {
         throw new Error('Choose a GPX track or route with at least two points and 10 metres of travel.');
+    }
     return courses;
 }

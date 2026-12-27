@@ -51,7 +51,9 @@ export function createTransferStore(db: DatabaseSync, origin: string, ttlMs: num
                 maxCount: MAX_ACTIVE_TRANSFERS,
                 maxBytes: MAX_ACTIVE_BYTES,
             });
-            if (!result.changes) return;
+            if (!result.changes) {
+                return;
+            }
 
             return {
                 url: `${origin}/r/${token}`,
@@ -61,7 +63,9 @@ export function createTransferStore(db: DatabaseSync, origin: string, ttlMs: num
 
         read(token: string) {
             const row = findActive.get(tokenId(token), unixSeconds(Date.now()));
-            if (row?.payload instanceof Uint8Array) return Buffer.from(row.payload);
+            if (row?.payload instanceof Uint8Array) {
+                return Buffer.from(row.payload);
+            }
         },
 
         purgeExpired() {

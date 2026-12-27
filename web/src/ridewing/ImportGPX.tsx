@@ -40,7 +40,9 @@ export default function ImportGPX() {
                     disabled={busy}
                     onChange={e => {
                         const file = e.target.files?.[0];
-                        if (file) void load(file);
+                        if (file) {
+                            void load(file);
+                        }
                     }}
                 />
                 {busy && <p role="status">Reading file…</p>}

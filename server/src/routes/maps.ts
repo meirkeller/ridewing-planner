@@ -24,7 +24,9 @@ const maps: FastifyPluginAsync = async app => {
     app.post('/route', { config: { pool: 'routing' } }, (req, reply) => proxyGraphHopper('/route', req, reply));
     app.get<{ Params: { '*': string } }>('/maps/*', (req, reply) => {
         const file = req.params['*'];
-        if (file && !file.split('/').every(part => assetSegment.test(part))) return reply.code(404).send('Not found');
+        if (file && !file.split('/').every(part => assetSegment.test(part))) {
+            return reply.code(404).send('Not found');
+        }
         return proxyGraphHopper('/maps/' + file, req, reply);
     });
 };

@@ -2,13 +2,14 @@ import { test, expect } from '@playwright/test';
 
 test('GPX preview, original line transfer and editable loop', async ({ page }) => {
     const live = !!process.env.PLANNER_URL;
-    if (!live)
+    if (!live) {
         await page.route('**/maps/', route =>
             route.fulfill({
                 contentType: 'text/html; charset=utf-8',
                 body: '<div><div data-search-box></div></div><script defer src="/ridewing.js"></script>',
             }),
         );
+    }
     const uploads: unknown[] = [];
     await page.route('**/api/routes', route => {
         uploads.push(route.request().postDataJSON());

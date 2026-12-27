@@ -21,8 +21,12 @@ export async function createRouteTransfer(name: string, path: Path): Promise<Rou
         } satisfies TransferPayload),
     });
     if (!response.ok) {
-        if (response.status === 413) throw new Error('This route is too large to send.');
-        if (response.status === 429) throw new Error('Too many transfers. Wait a moment and try again.');
+        if (response.status === 413) {
+            throw new Error('This route is too large to send.');
+        }
+        if (response.status === 429) {
+            throw new Error('Too many transfers. Wait a moment and try again.');
+        }
         throw new Error('Could not create a route link. Try again.');
     }
 

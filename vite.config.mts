@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite-plus';
 export default defineConfig({
-    lint: { plugins: ['typescript', 'react', 'unicorn', 'oxc'] },
+    lint: { plugins: ['typescript', 'react', 'unicorn', 'oxc'], rules: { curly: ['error', 'all'] } },
     fmt: {
         printWidth: 120,
         tabWidth: 4,
