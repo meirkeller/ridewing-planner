@@ -57,7 +57,10 @@ export default fp(
                     seconds(now),
                 )
                 if (!result.changes) return
-                return { url: origin + '/r/' + token, expiresAt: new Date(expiry * 1000).toISOString() }
+                return {
+                    url: origin + '/r/' + token,
+                    expiresAt: new Date(expiry * 1000).toISOString().replace('.000Z', 'Z'),
+                }
             },
             read(token: string) {
                 const row = find.get(hash(token), seconds(Date.now()))

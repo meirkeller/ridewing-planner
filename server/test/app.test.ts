@@ -55,7 +55,7 @@ it('retains exact bytes and hashed tokens across restarts and expires at the bou
     const result = await upload()
     expect(result.statusCode).toBe(201)
     const { url, expiresAt } = result.json()
-    expect(expiresAt).toBe('2026-01-01T00:15:00.000Z')
+    expect(expiresAt).toBe('2026-01-01T00:15:00Z')
     const landing = new URL(url).pathname
     const token = landing.slice(3)
     expect(token).toMatch(/^[\w-]{43}$/)
