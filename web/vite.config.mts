@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vite';
 export default defineConfig({
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
     build: {
@@ -10,4 +10,4 @@ export default defineConfig({
             cssFileName: 'ridewing',
         },
     },
-})
+});

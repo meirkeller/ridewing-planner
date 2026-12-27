@@ -18,5 +18,5 @@ export function renderLandingPage(url: string) {
         <p>Or copy this page’s address into the RideWing route scanner.</p>
     </main>
 </body>
-</html>`
+</html>`;
 }

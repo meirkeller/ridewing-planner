@@ -1,12 +1,13 @@
-import { defineConfig } from 'vite-plus'
+import { defineConfig } from 'vite-plus';
 export default defineConfig({
-    lint: { plugins: ['typescript', 'react', 'unicorn', 'oxc'] },
+    lint: { plugins: ['typescript', 'react', 'unicorn', 'oxc'], rules: { curly: ['error', 'all'] } },
     fmt: {
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
         arrowParens: 'avoid',
-        semi: false,
+        semi: true,
+        trailingComma: 'all',
         ignorePatterns: [
             '.github/**',
             'README.md',
@@ -18,4 +19,4 @@ export default defineConfig({
             '**/node_modules/**',
         ],
     },
-})
+});

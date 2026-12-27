@@ -1,62 +1,66 @@
-import { useId, useRef, useState, type FormEvent } from 'react'
-import QRCode from 'qrcode'
-import type { Path } from './routeTransfer'
-import { createRouteTransfer, type RouteTransfer } from './routeTransfer'
-import styles from './SendToRideWing.module.css'
+import { useId, useRef, useState, type FormEvent } from 'react';
+import QRCode from 'qrcode';
+import type { Path } from './routeTransfer';
+import { createRouteTransfer, type RouteTransfer } from './routeTransfer';
+import styles from './SendToRideWing.module.css';
 
-type ReadyTransfer = RouteTransfer & { image: string }
+type ReadyTransfer = RouteTransfer & { image: string };
 
 export default function SendToRideWing({ path, initialName = 'Cycling route' }: { path: Path; initialName?: string }) {
-    const dialog = useRef<HTMLDialogElement>(null)
-    const button = useRef<HTMLButtonElement>(null)
-    const link = useRef<HTMLInputElement>(null)
-    const titleId = useId()
-    const [route, setRoute] = useState(path)
-    const [name, setName] = useState('Cycling route')
-    const [transfer, setTransfer] = useState<ReadyTransfer>()
-    const [sending, setSending] = useState(false)
-    const [error, setError] = useState('')
-    const [copyStatus, setCopyStatus] = useState('')
+    const dialog = useRef<HTMLDialogElement>(null);
+    const button = useRef<HTMLButtonElement>(null);
+    const link = useRef<HTMLInputElement>(null);
+    const titleId = useId();
+    const [route, setRoute] = useState(path);
+    const [name, setName] = useState('Cycling route');
+    const [transfer, setTransfer] = useState<ReadyTransfer>();
+    const [sending, setSending] = useState(false);
+    const [error, setError] = useState('');
+    const [copyStatus, setCopyStatus] = useState('');
 
     function open() {
-        setRoute(path)
-        setName(initialName)
-        setTransfer(undefined)
-        setError('')
-        setCopyStatus('')
-        dialog.current?.showModal()
+        setRoute(path);
+        setName(initialName);
+        setTransfer(undefined);
+        setError('');
+        setCopyStatus('');
+        dialog.current?.showModal();
     }
 
     async function send(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-        if (sending || !name.trim()) return
+        event.preventDefault();
+        if (sending || !name.trim()) {
+            return;
+        }
 
-        setSending(true)
-        setError('')
+        setSending(true);
+        setError('');
         try {
-            const result = await createRouteTransfer(name.trim(), route)
-            const image = await QRCode.toDataURL(result.url, { width: 264, margin: 4, errorCorrectionLevel: 'M' })
-            setTransfer({ ...result, image })
+            const result = await createRouteTransfer(name.trim(), route);
+            const image = await QRCode.toDataURL(result.url, { width: 264, margin: 4, errorCorrectionLevel: 'M' });
+            setTransfer({ ...result, image });
         } catch (error) {
             setError(
                 error instanceof Error && error.name === 'Error'
                     ? error.message
                     : 'Could not create a route link. Try again.',
-            )
+            );
         } finally {
-            setSending(false)
+            setSending(false);
         }
     }
 
     async function copyLink() {
-        if (!transfer) return
+        if (!transfer) {
+            return;
+        }
         try {
-            await navigator.clipboard.writeText(transfer.url)
-            setCopyStatus('Link copied.')
+            await navigator.clipboard.writeText(transfer.url);
+            setCopyStatus('Link copied.');
         } catch {
-            link.current?.focus()
-            link.current?.select()
-            setCopyStatus('Link selected. Use your device’s Copy command.')
+            link.current?.focus();
+            link.current?.select();
+            setCopyStatus('Link selected. Use your device’s Copy command.');
         }
     }
 
@@ -71,7 +75,9 @@ export default function SendToRideWing({ path, initialName = 'Cycling route' }: 
                 aria-labelledby={titleId}
                 onClose={() => button.current?.focus()}
                 onCancel={event => {
-                    if (sending) event.preventDefault()
+                    if (sending) {
+                        event.preventDefault();
+                    }
                 }}
             >
                 <header className={styles.header}>
@@ -152,5 +158,5 @@ export default function SendToRideWing({ path, initialName = 'Cycling route' }: 
                 )}
             </dialog>
         </div>
-    )
+    );
 }
