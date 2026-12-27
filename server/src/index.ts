@@ -1,17 +1,17 @@
-import { buildApp } from './app.ts'
+import { buildApp } from './app.ts';
 
-const app = buildApp()
+const app = buildApp();
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, async () => {
-        await app.close()
-    })
+        await app.close();
+    });
 }
 
 try {
-    await app.listen({ port: 8080, host: '0.0.0.0' })
+    await app.listen({ port: 8080, host: '0.0.0.0' });
 } catch (error) {
-    app.log.error(error)
-    await app.close()
-    process.exitCode = 1
+    app.log.error(error);
+    await app.close();
+    process.exitCode = 1;
 }

@@ -1,26 +1,26 @@
-import { useRef, useState } from 'react'
-import { readGPX, type Course } from './gpx'
-import SendToRideWing from './SendToRideWing'
-import styles from './SendToRideWing.module.css'
+import { useRef, useState } from 'react';
+import { readGPX, type Course } from './gpx';
+import SendToRideWing from './SendToRideWing';
+import styles from './SendToRideWing.module.css';
 
 export default function ImportGPX() {
-    const dialog = useRef<HTMLDialogElement>(null)
-    const [courses, setCourses] = useState<Course[]>([])
-    const [index, setIndex] = useState(0)
-    const [error, setError] = useState('')
-    const [busy, setBusy] = useState(false)
-    const selected = courses[index]
+    const dialog = useRef<HTMLDialogElement>(null);
+    const [courses, setCourses] = useState<Course[]>([]);
+    const [index, setIndex] = useState(0);
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const selected = courses[index];
     async function load(file: File) {
-        setBusy(true)
-        setCourses([])
-        setIndex(0)
-        setError('')
+        setBusy(true);
+        setCourses([]);
+        setIndex(0);
+        setError('');
         try {
-            setCourses(await readGPX(file))
+            setCourses(await readGPX(file));
         } catch (e) {
-            setError(e instanceof Error ? e.message : 'Could not read this GPX file.')
+            setError(e instanceof Error ? e.message : 'Could not read this GPX file.');
         } finally {
-            setBusy(false)
+            setBusy(false);
         }
     }
     return (
@@ -39,8 +39,8 @@ export default function ImportGPX() {
                     accept=".gpx,application/gpx+xml"
                     disabled={busy}
                     onChange={e => {
-                        const file = e.target.files?.[0]
-                        if (file) void load(file)
+                        const file = e.target.files?.[0];
+                        if (file) void load(file);
                     }}
                 />
                 {busy && <p role="status">Reading file…</p>}
@@ -102,5 +102,5 @@ export default function ImportGPX() {
                 </footer>
             </dialog>
         </>
-    )
+    );
 }

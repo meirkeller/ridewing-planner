@@ -1,23 +1,23 @@
-import fp from 'fastify-plugin'
-import { join } from 'node:path'
+import fp from 'fastify-plugin';
+import { join } from 'node:path';
 
 interface Config {
-    origin: string
-    upstream: string
-    database: string
-    ttlMs: number
+    origin: string;
+    upstream: string;
+    database: string;
+    ttlMs: number;
 }
 declare module 'fastify' {
     interface FastifyInstance {
-        config: Readonly<Config>
+        config: Readonly<Config>;
     }
 }
 
 function origin(value: string | undefined, secure: boolean) {
-    if (!value || !/^https?:\/\/[^/?#\\\s@]+\/?$/.test(value)) throw new Error('Expected a server origin')
-    const url = new URL(value)
-    if (secure && url.protocol !== 'https:') throw new Error('PUBLIC_URL requires HTTPS')
-    return url.origin
+    if (!value || !/^https?:\/\/[^/?#\\\s@]+\/?$/.test(value)) throw new Error('Expected a server origin');
+    const url = new URL(value);
+    if (secure && url.protocol !== 'https:') throw new Error('PUBLIC_URL requires HTTPS');
+    return url.origin;
 }
 
 const millisecondsPerUnit: Record<string, number> = {
@@ -25,16 +25,16 @@ const millisecondsPerUnit: Record<string, number> = {
     m: 60_000,
     s: 1_000,
     ms: 1,
-}
+};
 
 function parseRouteTtl(value: string) {
-    let total = 0
+    let total = 0;
     const rest = value.replace(/^\+/, '').replace(/((?:\d+\.?\d*|\.\d+))(ms|h|m|s)/g, (_, n: string, unit: string) => {
-        total += Number(n) * millisecondsPerUnit[unit]
-        return ''
-    })
-    if (rest !== '' || total < 1_000 || total > 86_400_000) throw new Error('Invalid ROUTE_TTL')
-    return total
+        total += Number(n) * millisecondsPerUnit[unit];
+        return '';
+    });
+    if (rest !== '' || total < 1_000 || total > 86_400_000) throw new Error('Invalid ROUTE_TTL');
+    return total;
 }
 
 export default fp<{ env: NodeJS.ProcessEnv }>(
@@ -47,7 +47,7 @@ export default fp<{ env: NodeJS.ProcessEnv }>(
                 database: join(env.DATA_DIR || '/data', 'routes.db'),
                 ttlMs: parseRouteTtl(env.ROUTE_TTL || '15m'),
             }),
-        )
+        );
     },
     { name: 'config', fastify: '5.x' },
-)
+);

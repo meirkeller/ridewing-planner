@@ -8,7 +8,7 @@ const coordinate = {
         { type: 'number', minimum: -90, maximum: 90 },
         { type: 'number' },
     ],
-}
+};
 
 const lineString = {
     type: 'object',
@@ -17,7 +17,7 @@ const lineString = {
         type: { const: 'LineString' },
         coordinates: { type: 'array', minItems: 2, maxItems: 50_000, items: coordinate },
     },
-}
+};
 
 const routePath = {
     type: 'object',
@@ -26,7 +26,7 @@ const routePath = {
         points: lineString,
         instructions: { type: 'array' },
     },
-}
+};
 
 export const transferBodySchema = {
     type: 'object',
@@ -36,4 +36,4 @@ export const transferBodySchema = {
         name: { type: 'string', maxLength: 120, pattern: '\\S' },
         paths: { type: 'array', minItems: 1, maxItems: 1, items: routePath },
     },
-}
+};
