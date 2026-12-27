@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
@@ -10,7 +11,6 @@ import (
 	"fmt"
 	"html/template"
 	"io"
-	"io/fs"
 	"log"
 	"mime"
 	"net/http"
@@ -155,8 +155,17 @@ func (p *planner) read(w http.ResponseWriter, r *http.Request) {
 
 var routingClient = &http.Client{Timeout: 35 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
-func (p *planner) route(w http.ResponseWriter, r *http.Request) {
-	// Only these two fixed GraphHopper operations are reachable. Forward no cookies, query parameters or authorization.
+var mapsFile = regexp.MustCompile(`^/maps/([a-zA-Z0-9_-][a-zA-Z0-9._-]*/)*[a-zA-Z0-9_-][a-zA-Z0-9._-]*$`)
+
+func (p *planner) proxy(w http.ResponseWriter, r *http.Request) {
+	path := r.URL.Path
+	maps := strings.HasPrefix(path, "/maps/")
+	index := path == "/maps/" || path == "/maps/index.html"
+	if maps && !index && !mapsFile.MatchString(path) {
+		http.NotFound(w, r)
+		return
+	}
+	// Use only the configured origin and a validated path. Never forward credentials or query strings.
 	req, err := http.NewRequestWithContext(r.Context(), r.Method, p.upstream+r.URL.Path, r.Body)
 	if err != nil {
 		http.Error(w, "Invalid routing request", 400)
@@ -173,7 +182,26 @@ func (p *planner) route(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Unexpected upstream redirect", 502)
 		return
 	}
-	w.Header().Set("Content-Type", "application/json")
+	if maps {
+		if resp.StatusCode != 200 {
+			http.Error(w, "Maps unavailable", resp.StatusCode)
+			return
+		}
+		w.Header().Set("Content-Type", resp.Header.Get("Content-Type"))
+		if index {
+			html, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+			marker := []byte("</head>")
+			if err != nil || len(html) >= 1<<20 || !bytes.Contains(html, marker) {
+				http.Error(w, "Unsupported Maps page", 502)
+				return
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Write(bytes.Replace(html, marker, []byte(`<link rel="stylesheet" href="/ridewing.css"><script defer src="/ridewing.js"></script></head>`), 1))
+			return
+		}
+	} else {
+		w.Header().Set("Content-Type", "application/json")
+	}
 	w.WriteHeader(resp.StatusCode)
 	io.Copy(w, resp.Body)
 }
@@ -184,11 +212,21 @@ func (p *planner) handler() http.Handler {
 	mux.HandleFunc("POST /api/routes", p.create)
 	mux.HandleFunc("GET /api/routes/{token}", p.read)
 	mux.HandleFunc("GET /r/{token}", p.read)
-	mux.HandleFunc("GET /info", p.route)
-	mux.HandleFunc("POST /route", p.route)
-	root, _ := fs.Sub(assets, "web/dist")
-	mux.Handle("GET /", http.FileServerFS(root))
-	slots := make(chan struct{}, 2)
+	mux.HandleFunc("GET /info", p.proxy)
+	mux.HandleFunc("POST /route", p.proxy)
+	mux.HandleFunc("GET /maps/", p.proxy)
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		target := "/maps/"
+		if r.URL.RawQuery != "" {
+			target += "?" + r.URL.RawQuery
+		}
+		http.Redirect(w, r, target, http.StatusTemporaryRedirect)
+	})
+	for _, name := range []string{"ridewing.js", "ridewing.css"} {
+		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets, "web/dist/"+name) })
+	}
+	uploads := make(chan struct{}, 2)
+	routing := make(chan struct{}, 8)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -203,6 +241,10 @@ func (p *planner) handler() http.Handler {
 				return
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
+			slots := uploads
+			if r.URL.Path == "/route" {
+				slots = routing
+			}
 			select {
 			case slots <- struct{}{}:
 				defer func() { <-slots }()

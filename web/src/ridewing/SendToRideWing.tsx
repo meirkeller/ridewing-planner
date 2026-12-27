@@ -1,13 +1,12 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
 import QRCode from 'qrcode'
-import type { Path } from '@/api/graphhopper'
-import { elevationToText, metersToText } from '@/Converters'
+import type { Path } from './routeTransfer'
 import { createRouteTransfer, type RouteTransfer } from './routeTransfer'
 import styles from './SendToRideWing.module.css'
 
 type ReadyTransfer = RouteTransfer & { image: string }
 
-export default function SendToRideWing({ path, showDistanceInMiles }: { path: Path; showDistanceInMiles: boolean }) {
+export default function SendToRideWing({ path }: { path: Path }) {
     const dialog = useRef<HTMLDialogElement>(null)
     const button = useRef<HTMLButtonElement>(null)
     const link = useRef<HTMLInputElement>(null)
@@ -78,8 +77,7 @@ export default function SendToRideWing({ path, showDistanceInMiles }: { path: Pa
                 <header className={styles.header}>
                     <h2 id={titleId}>Send to RideWing</h2>
                     <p>
-                        {metersToText(route.distance, showDistanceInMiles)} ·{' '}
-                        {elevationToText(route.ascend, showDistanceInMiles)} climbing
+                        {(route.distance / 1000).toFixed(1)} km · {Math.round(route.ascend)} m climbing
                     </p>
                 </header>
                 {transfer ? (

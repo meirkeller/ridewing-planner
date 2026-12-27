@@ -44,7 +44,7 @@ test('sends the selected path and shows its temporary QR link', async ({ page, c
     const errors: Error[] = []
     page.on('pageerror', error => errors.push(error))
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, request => request.abort())
+    if (!process.env.PLANNER_URL) await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, request => request.abort())
     await page.route('**/info?*', request =>
         request.fulfill({
             json: { bbox, profiles: [{ name: 'bike' }], version: '11.1', elevation: true, encoded_values: {} },
@@ -73,7 +73,44 @@ test('sends the selected path and shows its temporary QR link', async ({ page, c
         await request.fulfill({ status: 201, json: { url, expiresAt: new Date(Date.now() + 900000).toISOString() } })
     })
 
-    await page.goto('/?point=31.7801,35.2137&point=31.7773,35.224&profile=bike')
+    // CI uses a minimal fixture of Maps' committed list. With PLANNER_URL exercise the real UI.
+    if (!process.env.PLANNER_URL) {
+        await page.route('**/maps/?*', route =>
+            route.fulfill({ contentType: 'text/html', body: '<ul></ul><script defer src="/ridewing.js"></script>' }),
+        )
+    }
+    await page.goto('/maps/?point=31.7801,35.2137&point=31.7773,35.224&profile=bike')
+    if (!process.env.PLANNER_URL)
+        await page.evaluate(
+            paths => {
+                const list = document.querySelector('ul')!
+                function render(index: number) {
+                    Object.assign(list, {
+                        __reactProps$fixture: {
+                            children: paths.map((path, i) => ({
+                                props: { path, allPaths: paths, isSelected: i === index },
+                            })),
+                        },
+                    })
+                    list.replaceChildren(
+                        ...paths.map((_, i) => {
+                            const row = document.createElement('div')
+                            row.innerHTML =
+                                '<div><div class="' +
+                                (i === index ? 'src-sidebar-RoutingResult-module__selectedResultSummary' : '') +
+                                '">' +
+                                (i ? 'Via Garden lane' : 'Direct') +
+                                '</div></div>'
+                            row.firstElementChild!.addEventListener('click', () => render(i))
+                            return row
+                        }),
+                    )
+                }
+                render(0)
+            },
+            [firstPath, secondPath],
+        )
+    await expect(page.getByText('Send to RideWing', { exact: true }).first()).toBeVisible()
     await page.getByText('Via Garden lane').click()
     const send = page.getByRole('button', { name: 'Send to RideWing' })
     await send.click()
@@ -93,10 +130,13 @@ test('sends the selected path and shows its temporary QR link', async ({ page, c
     await expect(dialog).toBeHidden()
     await expect(send).toBeFocused()
 
-    for (const name of ['maplibre-gl-worker.mjs', 'maplibre-gl-shared.mjs']) {
-        const module = await page.request.get('/' + name)
-        expect(module.ok()).toBe(true)
-        expect(module.headers()['content-type']).toContain('javascript')
+    if (!process.env.PLANNER_URL) {
+        await page.evaluate(() => {
+            const list = document.querySelector('ul')!
+            Object.assign(list, { __reactProps$fixture: { children: [] } })
+            list.className = 'changed'
+        })
+        await expect(send).toHaveCount(0)
     }
     expect(errors).toEqual([])
 })

@@ -121,3 +121,76 @@ func TestUpstream(t *testing.T) {
 		t.Fatal("route failed")
 	}
 }
+
+func TestMaps(t *testing.T) {
+	p := fixture(t)
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.RawQuery != "" || r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" {
+			t.Error("forwarded private data")
+		}
+		switch r.URL.Path {
+		case "/maps/":
+			w.Write([]byte("<html><head></head><body>Maps</body></html>"))
+		case "/maps/assets/app.js":
+			w.Header().Set("Content-Type", "application/javascript")
+			w.Write([]byte("app"))
+		case "/maps/index.html":
+			w.Write([]byte("incompatible"))
+		default:
+			t.Error("unexpected upstream request")
+		}
+	}))
+	defer upstream.Close()
+	p.upstream = upstream.URL
+	h := p.handler()
+	q := "?point=1%2C2&point=3%2C4"
+	if request(h, "GET", "/"+q, "").Header().Get("Location") != "/maps/"+q {
+		t.Fatal("lost waypoints")
+	}
+	res := request(h, "GET", "/maps/"+q, "")
+	if !strings.Contains(res.Body.String(), "Maps") {
+		t.Fatal(res)
+	}
+	for _, asset := range []string{"/ridewing.js", "/ridewing.css"} {
+		if strings.Count(res.Body.String(), asset) != 1 || request(h, "GET", asset, "").Code != 200 {
+			t.Fatal(asset)
+		}
+	}
+	if request(h, "GET", "/maps/assets/app.js", "").Body.String() != "app" || request(h, "GET", "/maps/index.html", "").Code != 502 || request(h, "GET", "/maps/%2e%2e/admin", "").Code != 404 {
+		t.Fatal("unexpected Maps proxy behavior")
+	}
+}
+
+func TestRoutingBurst(t *testing.T) {
+	p := fixture(t)
+	ready := make(chan int, 4)
+	release := make(chan struct{})
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ready <- 200
+		<-release
+	}))
+	defer upstream.Close()
+	defer close(release)
+	p.upstream = upstream.URL
+	h := p.handler()
+	for range 4 {
+		go func() {
+			if result := request(h, "POST", "/route", "{}"); result.Code != 200 {
+				ready <- result.Code
+			}
+		}()
+	}
+	for range 4 {
+		select {
+		case code := <-ready:
+			if code != 200 {
+				t.Fatal(code)
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatal("routing stalled")
+		}
+	}
+	if request(h, "POST", "/api/routes", payload).Code != 201 {
+		t.Fatal("routing blocked transfer")
+	}
+}

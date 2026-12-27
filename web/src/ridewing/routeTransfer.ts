@@ -1,4 +1,9 @@
-import type { Path } from '@/api/graphhopper'
+export interface Path {
+    distance: number
+    ascend: number
+    points: { type: string; coordinates: number[][] }
+    instructions: Array<{ points?: unknown; [key: string]: unknown }>
+}
 
 export interface RouteTransfer {
     url: string

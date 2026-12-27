@@ -1,6 +1,10 @@
 # RideWing Planner
 
-Plan a cycling route in a browser and transfer the selected path to [RideWing](https://github.com/meirkeller/ride-wing) on iPhone. The frontend adapts [GraphHopper Maps at ba8d256](https://github.com/graphhopper/graphhopper-maps/tree/ba8d256) for Vite and QR delivery. See [upstream notices](web/NOTICE.md) and [license](LICENSE).
+Plan a cycling route in a browser and transfer the selected path to [RideWing](https://github.com/meirkeller/ride-wing) on iPhone. The Go proxy serves your existing GraphHopper Maps UI at `/maps/` and injects a Vite-built RideWing button. Existing planner URLs redirect there with all waypoints intact. The GraphHopper installation itself stays unchanged.
+
+## Maps compatibility
+
+Use a trusted upstream that serves Maps with a relative or same-origin routing API. Its scripts run on the planner origin. The [adapter](web/src/inject.tsx) reads the selected result from the rendered React list in [Maps ba8d256](https://github.com/graphhopper/graphhopper-maps/tree/ba8d256). These are private UI details. If the selected row and path cannot be matched, the button stays hidden. After upgrading Maps, run `cd web && PLANNER_URL=https://planner.example.org pnpm test:browser` to exercise its real UI with fixture routes and a mock transfer, then check a live route.
 
 ## Send a route
 
@@ -13,7 +17,7 @@ Both devices need access to the planner during transfer. The phone checks the or
 
 ## Run on a private network
 
-You need a GraphHopper server with a bike profile and compatible path details (see [planner configuration](web/src/plannerConfig.ts)). It must be reachable from the container. This project does not bundle regional graph data. The browser also contacts the configured map tile provider. Check the provider's usage terms before deploying.
+You need a GraphHopper server with a bike profile and compatible path details. It must be reachable from the container. This project does not bundle regional graph data. The browser also contacts the configured map tile provider. Check the provider's usage terms before deploying.
 
 ```sh
 export PUBLIC_URL=https://planner.example.org
@@ -27,6 +31,7 @@ Replace the examples with your own origins. Put a trusted HTTPS reverse proxy in
 
 ## Transfer protocol
 
+- GET /maps/ injects the extension and GET /maps/... serves upstream assets.
 - POST /route and GET /info forward to the configured GraphHopper origin.
 - POST /api/routes accepts JSON up to 8 MiB. The version 1 envelope contains a name (1–120 characters) and exactly one selected GraphHopper path with decoded LineString coordinates in longitude, latitude and optional elevation order, plus instructions. Maximum 50,000 positions.
 - HTTP 201 returns url and expiresAt (UTC). The QR encodes the HTTPS landing URL /r/{token}. The token is 32 random bytes encoded as 43 unpadded base64url characters.
