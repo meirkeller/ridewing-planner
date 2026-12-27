@@ -1,0 +1,9 @@
+{
+    "name": "ridewing-planner-server",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "fastify": "5.12.10",
+        "fastify-plugin": "6.0.1"
+    }
+}

@@ -1,0 +1,27 @@
+{
+    "name": "ridewing-planner-web",
+    "version": "0.0.1",
+    "private": true,
+    "license": "Apache-2.0",
+    "scripts": {
+        "lint": "pnpm -w lint",
+        "format": "pnpm -w format",
+        "format:check": "pnpm -w format:check",
+        "build": "tsc --noEmit && vite build",
+        "preview": "vite preview",
+        "test:browser": "playwright test"
+    },
+    "dependencies": {
+        "qrcode": "^1.5.4",
+        "react": "19.2.8",
+        "react-dom": "19.2.8"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.66.1",
+        "@types/qrcode": "^1.5.6",
+        "@types/react": "19.2.8",
+        "@types/react-dom": "19.2.3",
+        "typescript": "5.9.3",
+        "vite": "8.4.6"
+    }
+}

@@ -1,0 +1,7 @@
+/ridewing-planner
+/data/
+.DS_Store
+*.db
+.env
+
+node_modules/

@@ -1,0 +1,9 @@
+.git
+**/node_modules
+web/dist
+.env
+data
+*.db
+.DS_Store
+web/test-results
+web/playwright-report

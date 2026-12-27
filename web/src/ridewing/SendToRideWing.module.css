@@ -1,0 +1,161 @@
+.transfer {
+    padding: 0.25rem 0.55rem 0.65rem;
+}
+
+.sendButton,
+.dialog button {
+    font: inherit;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    line-height: 1.25;
+    cursor: pointer;
+}
+
+.sendButton {
+    width: 100%;
+    color: #16583d;
+    border-color: #badfce;
+    background: #eef8f3;
+}
+
+.sendButton:hover {
+    background: #def3e8;
+}
+
+.dialog {
+    box-sizing: border-box;
+    width: min(26rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    border: 1px solid #d3dfd8;
+    border-radius: 0.9rem;
+    background: #fff;
+    color: #16251e;
+    padding: 1.25rem;
+    box-shadow: 0 1rem 3rem #13271e40;
+}
+
+.dialog::backdrop {
+    background: #10231bb0;
+}
+
+.header {
+    padding-bottom: 0.8rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #e5ebe7;
+}
+
+.header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+.header p {
+    margin: 0.35rem 0 0;
+    color: #455a50;
+}
+
+.field {
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 600;
+}
+
+.field input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    font: inherit;
+    font-weight: normal;
+    color: #16251e;
+    background: #fff;
+    border: 1px solid #a6b8ad;
+    border-radius: 0.45rem;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1rem;
+}
+.actions button {
+    background: #f0f4f1;
+    color: #263e31;
+}
+.actions button:hover {
+    background: #e3ece6;
+}
+.actions .primary {
+    background: #196044;
+    color: #fff;
+}
+.actions .primary:hover {
+    background: #144b35;
+}
+.actions button:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.ready > p:first-child {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.ready img {
+    display: block;
+    margin: 0.65rem auto;
+    max-width: 100%;
+    height: auto;
+}
+
+.expiration,
+.status {
+    color: #455a50;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+.expiration {
+    margin: 0 0 0.8rem;
+}
+.status:empty {
+    display: none;
+}
+.error {
+    color: #9c272b;
+}
+.importButton,
+.edit {
+    font: 600 0.94rem system-ui;
+    border-radius: 0.5rem;
+    color: #196044;
+    background: #eef8f3;
+    border: 1px solid #badfce;
+    padding: 0.5rem 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+}
+.importButton {
+    width: 100%;
+    margin: 0.6rem 0 0.25rem;
+}
+.importButton:hover,
+.edit:hover {
+    background: #def3e8;
+}
+.dialog {
+    overflow-wrap: anywhere;
+}
+.dialog input[type='file'],
+.dialog select {
+    max-width: 100%;
+    margin-bottom: 0.7rem;
+    font: inherit;
+}
+.preview {
+    width: 100%;
+    background: #f2f7f4;
+    border-radius: 0.5rem;
+}

@@ -1,0 +1,9 @@
+/node_modules
+/.idea
+/.vscode
+*.iml
+/dist/
+*~
+config-*.js
+/playwright-report/
+/test-results/
