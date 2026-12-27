@@ -1,6 +1,6 @@
 # RideWing Planner
 
-Plan a cycling route in a browser and transfer the selected path to [RideWing](https://github.com/meirkeller/ride-wing) on iPhone. The Go proxy serves your existing GraphHopper Maps UI at `/maps/` and injects a Vite-built RideWing button. Existing planner URLs redirect there with all waypoints intact. The GraphHopper installation itself stays unchanged.
+Plan a cycling route in a browser and transfer the selected path to [RideWing](https://github.com/meirkeller/ride-wing) on iPhone. The Fastify proxy serves your existing GraphHopper Maps UI at `/maps/` and injects a Vite-built RideWing button. Existing planner URLs redirect there with all waypoints intact. The GraphHopper installation itself stays unchanged.
 
 ## Maps compatibility
 
@@ -32,7 +32,7 @@ export GRAPHHOPPER_URL=http://graphhopper:8989
 docker compose up --build -d
 ```
 
-Replace the examples with your own origins. Put a trusted HTTPS reverse proxy in front of 127.0.0.1:8080, preserving the request path and origin. Serve the planner at the domain root. Set the optional ROUTE_TTL to a Go duration from 1s to 24h (default 15m). The nonroot process runs as 65532 and needs a writable DATA_DIR (default /data). GET /healthz is the liveness endpoint.
+Replace the examples with your own origins. Put a trusted HTTPS reverse proxy in front of 127.0.0.1:8080, preserving the request path and origin. Serve the planner at the domain root. Set the optional ROUTE_TTL to a duration such as `30s`, `15m` or `1h30m` from 1s to 24h (default 15m). The nonroot process runs as 65532 and needs a writable DATA_DIR (default /data). GET /healthz is the liveness endpoint.
 
 **Keep access private.** There are no accounts. Anyone with network access can submit routes and use routing resources. Anyone holding a link can download its route until expiry, including after a successful import. Disable request path logging for transfer and landing URLs at your ingress and exclude temporary storage from backups. TLS protects transport. Route names, geometry and instructions are stored in plaintext SQLite. The server stores a hash of the random token, checks expiry on every read and purges expired rows at startup and once per minute. Plan for additional storage for SQLite journals and free pages. Use appropriate ingress limits and access controls before broader deployment.
 
@@ -47,18 +47,22 @@ Replace the examples with your own origins. Put a trusted HTTPS reverse proxy in
 
 ## Development
 
-Build the web assets before compiling Go because the binary embeds web/dist. Use Node 26, pnpm 12.31.0 and Go 1.27.
+Use Node 26.13+ and pnpm 12.31.0. Run commands from the repository root with the two origin variables set as above.
 
 ```sh
-(cd web && pnpm install --frozen-lockfile && pnpm build)
-go test ./...
-go vet ./...
-DATA_DIR="$(mktemp -d)" go run .
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm format:check
+pnpm build
+pnpm test
+pnpm --dir web exec playwright install chromium
+pnpm test:browser
+DATA_DIR="$(mktemp -d)" pnpm start
 ```
 
-From `web/`, run `pnpm lint` and `pnpm format:check` for the same Vite+ checks as CI. Use `pnpm format` to apply formatting. Both tools use `web/vite.config.mts` and the project-local Vite+ dependency.
+Run `pnpm format` to apply formatting. Vite+ uses `vite.config.mts` for both packages. Build before starting the server or running tests so the extension files exist in `web/dist`.
 
-The server uses the same two origin variables as Compose. The Docker build cross-compiles for the selected platform using pure Go SQLite.
+Node executes TypeScript directly. The [app factory](server/src/app.ts) registers named Fastify plugins for configuration, request limits and transfer storage. The Maps and transfer endpoints run in separate scopes. Native SQLite uses the existing `routes.db` BLOB schema, SHA-256 token IDs and Unix-second expirations. Reuse the existing volume during upgrades and run a single replica. Closing Fastify stops cleanup and closes the database.
 
 ## Deployment checks
 

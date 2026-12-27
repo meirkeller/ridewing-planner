@@ -1,13 +1,10 @@
+import type { RouteTransfer, TransferPayload } from '../../../shared/transfer'
+export type { RouteTransfer } from '../../../shared/transfer'
 export interface Path {
     distance: number
     ascend: number
     points: { type: string; coordinates: number[][] }
     instructions: Array<{ points?: unknown; [key: string]: unknown }>
-}
-
-export interface RouteTransfer {
-    url: string
-    expiresAt: string
 }
 
 export async function createRouteTransfer(name: string, path: Path): Promise<RouteTransfer> {
@@ -21,7 +18,7 @@ export async function createRouteTransfer(name: string, path: Path): Promise<Rou
             version: 1,
             name,
             paths: [{ points: path.points, instructions }],
-        }),
+        } satisfies TransferPayload),
     })
     if (!response.ok) {
         if (response.status === 413) throw new Error('This route is too large to send.')

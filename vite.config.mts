@@ -1,0 +1,21 @@
+import { defineConfig } from 'vite-plus'
+export default defineConfig({
+    lint: { plugins: ['typescript', 'react', 'unicorn', 'oxc'] },
+    fmt: {
+        printWidth: 120,
+        tabWidth: 4,
+        singleQuote: true,
+        arrowParens: 'avoid',
+        semi: false,
+        ignorePatterns: [
+            '.github/**',
+            'README.md',
+            'compose.yaml',
+            '**/dist/**',
+            '**/test-results/**',
+            '**/playwright-report/**',
+            'pnpm-lock.yaml',
+            '**/node_modules/**',
+        ],
+    },
+})

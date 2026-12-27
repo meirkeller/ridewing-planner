@@ -2,15 +2,12 @@ name: Build planner
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, feature/qr-route-transfer]
 permissions:
   contents: read
 jobs:
-  frontend:
+  checks:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,9 +18,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test
+      - run: pnpm --dir web exec playwright install --with-deps chromium
       - run: pnpm test:browser
   build:
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read

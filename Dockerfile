@@ -1,26 +1,28 @@
-FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS frontend
-WORKDIR /web
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS workspace
+WORKDIR /app
 RUN npm install -g pnpm@12.31.0
-COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY server/package.json server/
+COPY web/package.json web/
+
+FROM workspace AS build
 RUN pnpm install --frozen-lockfile
-COPY web/ .
-RUN pnpm build
+COPY . .
+RUN pnpm build && pnpm test
 
-FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS backend
-WORKDIR /src
-COPY go.mod go.sum ./
-RUN go mod download
-COPY *.go ./
-COPY --from=frontend /web/dist ./web/dist
-RUN go test .
-ARG TARGETOS TARGETARCH
-RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /planner . && mkdir /data
+# Only Fastify and its pure JavaScript dependencies are needed at runtime.
+FROM workspace AS production
+RUN pnpm --filter ridewing-planner-server install --prod --frozen-lockfile && mkdir /data
 
-FROM scratch
-COPY --from=backend /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
-COPY --from=backend --chown=65532:65532 /data /data
-COPY --from=backend /planner /planner
-ENV GOMEMLIMIT=160MiB
+FROM node:26-bookworm-slim
+WORKDIR /app
+COPY --from=production --chown=65532:65532 /data /data
+COPY --from=production /app/node_modules ./node_modules
+COPY --from=production /app/server/node_modules ./server/node_modules
+COPY server/package.json ./server/
+COPY server/src ./server/src
+COPY --from=build /app/web/dist ./web/dist
+ENV NODE_ENV=production
 USER 65532:65532
 EXPOSE 8080
-ENTRYPOINT ["/planner"]
+CMD ["node", "server/src/index.ts"]
