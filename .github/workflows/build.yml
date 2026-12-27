@@ -2,7 +2,7 @@ name: Build planner
 on:
   pull_request:
   push:
-    branches: [main, feature/qr-route-transfer]
+    branches: [main]
 permissions:
   contents: read
 jobs:
