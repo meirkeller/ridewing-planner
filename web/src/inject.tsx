@@ -1,3 +1,4 @@
+import ImportGPX from './ridewing/ImportGPX'
 import { createRoot, type Root } from 'react-dom/client'
 import SendToRideWing from './ridewing/SendToRideWing'
 import type { Path } from './ridewing/routeTransfer'
@@ -35,7 +36,21 @@ function selection() {
 }
 
 let mounted: { host: HTMLElement; root: Root; path: Path } | undefined
+let importer: { host: HTMLElement; root: Root } | undefined
 function refresh() {
+    const search = document.querySelector('[data-search-box]')?.parentElement
+    if (importer && (!search || importer.host.parentElement !== search)) {
+        importer.root.unmount()
+        importer.host.remove()
+        importer = undefined
+    }
+    if (search && !importer) {
+        const host = document.createElement('div')
+        search.append(host)
+        const root = createRoot(host)
+        importer = { host, root }
+        root.render(<ImportGPX />)
+    }
     const current = selection()
     if (mounted) {
         if (current?.path === mounted.path && current.area.nextElementSibling === mounted.host) return

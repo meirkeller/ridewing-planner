@@ -6,7 +6,7 @@ import styles from './SendToRideWing.module.css'
 
 type ReadyTransfer = RouteTransfer & { image: string }
 
-export default function SendToRideWing({ path }: { path: Path }) {
+export default function SendToRideWing({ path, initialName = 'Cycling route' }: { path: Path; initialName?: string }) {
     const dialog = useRef<HTMLDialogElement>(null)
     const button = useRef<HTMLButtonElement>(null)
     const link = useRef<HTMLInputElement>(null)
@@ -20,7 +20,7 @@ export default function SendToRideWing({ path }: { path: Path }) {
 
     function open() {
         setRoute(path)
-        setName('Cycling route')
+        setName(initialName)
         setTransfer(undefined)
         setError('')
         setCopyStatus('')
@@ -77,7 +77,8 @@ export default function SendToRideWing({ path }: { path: Path }) {
                 <header className={styles.header}>
                     <h2 id={titleId}>Send to RideWing</h2>
                     <p>
-                        {(route.distance / 1000).toFixed(1)} km · {Math.round(route.ascend)} m climbing
+                        {(route.distance / 1000).toFixed(1)} km
+                        {Number.isFinite(route.ascend) ? ' · ' + Math.round(route.ascend) + ' m climbing' : ''}
                     </p>
                 </header>
                 {transfer ? (

@@ -76,7 +76,10 @@ test('sends the selected path and shows its temporary QR link', async ({ page, c
     // CI uses a minimal fixture of Maps' committed list. With PLANNER_URL exercise the real UI.
     if (!process.env.PLANNER_URL) {
         await page.route('**/maps/?*', route =>
-            route.fulfill({ contentType: 'text/html', body: '<ul></ul><script defer src="/ridewing.js"></script>' }),
+            route.fulfill({
+                contentType: 'text/html; charset=utf-8',
+                body: '<ul></ul><script defer src="/ridewing.js"></script>',
+            }),
         )
     }
     await page.goto('/maps/?point=31.7801,35.2137&point=31.7773,35.224&profile=bike')

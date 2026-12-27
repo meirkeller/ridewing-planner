@@ -126,3 +126,36 @@
 .error {
     color: #9c272b;
 }
+.importButton,
+.edit {
+    font: 600 0.94rem system-ui;
+    border-radius: 0.5rem;
+    color: #196044;
+    background: #eef8f3;
+    border: 1px solid #badfce;
+    padding: 0.5rem 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+}
+.importButton {
+    width: 100%;
+    margin: 0.6rem 0 0.25rem;
+}
+.importButton:hover,
+.edit:hover {
+    background: #def3e8;
+}
+.dialog {
+    overflow-wrap: anywhere;
+}
+.dialog input[type='file'],
+.dialog select {
+    max-width: 100%;
+    margin-bottom: 0.7rem;
+    font: inherit;
+}
+.preview {
+    width: 100%;
+    background: #f2f7f4;
+    border-radius: 0.5rem;
+}

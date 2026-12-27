@@ -15,6 +15,13 @@ Use a trusted upstream that serves Maps with a relative or same-origin routing A
 
 Both devices need access to the planner during transfer. The phone checks the original geometry and instructions without recalculating. Unsupported maneuvers can leave you with route-line guidance. Saving a new version generates a new link. There is no ongoing sync.
 
+## Import a GPX file
+
+Choose **Import GPX** below the waypoint fields. The browser reads up to 16 MiB and 50,000 points locally. Select one route or track segment at a time. Segments shorter than 10 metres and standalone waypoints are skipped.
+
+- **Send to RideWing** transfers the original point sequence via QR. The app displays a continuous line and uses elevation when the profile is complete and valid. Sparse route points connect directly. Turn cues, timestamps and GPX extensions are omitted.
+- **Edit in planner** opens a new tab. GraphHopper calculates a bike route through up to 24 representative stops. Check the new path before sending it, especially on trails or outside the routing region.
+
 ## Run on a private network
 
 You need a GraphHopper server with a bike profile and compatible path details. It must be reachable from the container. This project does not bundle regional graph data. The browser also contacts the configured map tile provider. Check the provider's usage terms before deploying.
