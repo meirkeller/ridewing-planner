@@ -104,7 +104,12 @@ it('supports compound durations and checks the configured bounds', async () => {
     env.ROUTE_TTL = '1m30s'
     await app.ready()
     expect(app.config.ttlMs).toBe(90000)
-    for (const value of ['0s', '25h', '500ms', 'bad']) {
+    const milliseconds = buildApp({ ...env, ROUTE_TTL: '1500ms' })
+    await milliseconds.ready()
+    expect(milliseconds.config.ttlMs).toBe(1500)
+    await milliseconds.close()
+
+    for (const value of ['0s', '25h', '500ms', 'bad', '1s1us', '1s1µs', '1s1μs', '1s1ns']) {
         const invalid = buildApp({ ...env, ROUTE_TTL: value })
         await expect(invalid.ready()).rejects.toThrow('Invalid ROUTE_TTL')
         await invalid.close()

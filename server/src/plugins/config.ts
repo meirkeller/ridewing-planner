@@ -20,25 +20,20 @@ function origin(value: string | undefined, secure: boolean) {
     return url.origin
 }
 
-function duration(value: string) {
-    const units: Record<string, number> = {
-        h: 3600000,
-        m: 60000,
-        s: 1000,
-        ms: 1,
-        us: 0.001,
-        µs: 0.001,
-        μs: 0.001,
-        ns: 0.000001,
-    }
+const millisecondsPerUnit: Record<string, number> = {
+    h: 3_600_000,
+    m: 60_000,
+    s: 1_000,
+    ms: 1,
+}
+
+function parseRouteTtl(value: string) {
     let total = 0
-    const rest = value
-        .replace(/^\+/, '')
-        .replace(/((?:\d+\.?\d*|\.\d+))(ms|us|µs|μs|ns|h|m|s)/g, (_, n: string, unit: string) => {
-            total += Number(n) * units[unit]
-            return ''
-        })
-    if (rest !== '' || total < 1000 || total > 86400000) throw new Error('Invalid ROUTE_TTL')
+    const rest = value.replace(/^\+/, '').replace(/((?:\d+\.?\d*|\.\d+))(ms|h|m|s)/g, (_, n: string, unit: string) => {
+        total += Number(n) * millisecondsPerUnit[unit]
+        return ''
+    })
+    if (rest !== '' || total < 1_000 || total > 86_400_000) throw new Error('Invalid ROUTE_TTL')
     return total
 }
 
@@ -50,7 +45,7 @@ export default fp<{ env: NodeJS.ProcessEnv }>(
                 origin: origin(env.PUBLIC_URL, true),
                 upstream: origin(env.GRAPHHOPPER_URL, false),
                 database: join(env.DATA_DIR || '/data', 'routes.db'),
-                ttlMs: duration(env.ROUTE_TTL || '15m'),
+                ttlMs: parseRouteTtl(env.ROUTE_TTL || '15m'),
             }),
         )
     },
