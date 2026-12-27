@@ -45,3 +45,14 @@ DATA_DIR="$(mktemp -d)" go run .
 ```
 
 The server uses the same two origin variables as Compose. The Docker build cross-compiles for the selected platform using pure Go SQLite.
+
+## Deployment checks
+
+Run these from a device with private DNS and certificate trust configured. The second command should list the bike profile.
+
+```sh
+curl --fail "$PUBLIC_URL/healthz"
+curl --fail "$PUBLIC_URL/info"
+```
+
+Choose two nearby points within the server's routing region. Create a QR code and scan it from **Routes → Add route → Scan route QR code**. Check the address, distance and shape before saving. With a short test TTL, confirm an expired code produces an error and the saved route is still available offline. Use [the browser test](web/e2e/routeTransfer.spec.ts) for deterministic alternative-route and retry coverage.

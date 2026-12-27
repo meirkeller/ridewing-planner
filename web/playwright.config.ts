@@ -4,6 +4,7 @@ export default defineConfig({
     testDir: './e2e',
     use: {
         ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 1200 },
         baseURL: 'http://127.0.0.1:4173',
     },
     webServer: {
