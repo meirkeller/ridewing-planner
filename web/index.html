@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content="Plan a cycling route and send it to RideWing." />
+        <title>RideWing Planner</title>
+        <style>
+            html, body {
+                overscroll-behavior: none;
+                height: 100%;
+                width: 100%;
+                margin: 0;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+            @media (pointer: coarse) and (min-height: 700px) {
+                html { font-size: 118%; }
+            }
+            ul { list-style-type: none; margin: 0; padding: 0; }
+            svg { display: block; color: inherit; }
+        </style>
+    </head>
+    <body>
+        <script type="module" src="/src/index.tsx"></script>
+    </body>
+</html>

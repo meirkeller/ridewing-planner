@@ -1,3 +1,47 @@
 # RideWing Planner
 
-Plan a cycling route and transfer it to RideWing.
+Plan a cycling route in a browser and transfer the selected path to [RideWing](https://github.com/meirkeller/ride-wing) on iPhone. The frontend adapts [GraphHopper Maps at ba8d256](https://github.com/graphhopper/graphhopper-maps/tree/ba8d256) for Vite and QR delivery. See [upstream notices](web/NOTICE.md) and [license](LICENSE).
+
+## Send a route
+
+1. Open the planner and choose stops on the map. Select the route you want to ride.
+2. Choose **Send to RideWing**, enter a route name, and generate the QR code.
+3. In RideWing, open Routes and scan the code. You can also paste the link or use iPhone Camera and tap **Open in RideWing** on the landing page.
+4. Check the server address before downloading. Review the route and save it to your local library.
+
+Both devices need access to the planner during transfer. The phone checks the original geometry and instructions without recalculating. Unsupported maneuvers can leave you with route-line guidance. Saving a new version generates a new link. There is no ongoing sync.
+
+## Run on a private network
+
+You need a GraphHopper server with a bike profile and compatible path details (see [planner configuration](web/src/plannerConfig.ts)). It must be reachable from the container. This project does not bundle regional graph data. The browser also contacts the configured map tile provider. Check the provider's usage terms before deploying.
+
+```sh
+export PUBLIC_URL=https://planner.example.org
+export GRAPHHOPPER_URL=http://graphhopper:8989
+docker compose up --build -d
+```
+
+Replace the examples with your own origins. Put a trusted HTTPS reverse proxy in front of 127.0.0.1:8080, preserving the request path and origin. Serve the planner at the domain root. Set the optional ROUTE_TTL to a Go duration from 1s to 24h (default 15m). The nonroot process runs as 65532 and needs a writable DATA_DIR (default /data). GET /healthz is the liveness endpoint.
+
+**Keep access private.** There are no accounts. Anyone with network access can submit routes and use routing resources. Anyone holding a link can download its route until expiry, including after a successful import. Disable request path logging for transfer and landing URLs at your ingress and exclude temporary storage from backups. TLS protects transport. Route names, geometry and instructions are stored in plaintext SQLite. The server stores a hash of the random token, checks expiry on every read and purges expired rows at startup and once per minute. Plan for additional storage for SQLite journals and free pages. Use appropriate ingress limits and access controls before broader deployment.
+
+## Transfer protocol
+
+- POST /route and GET /info forward to the configured GraphHopper origin.
+- POST /api/routes accepts JSON up to 8 MiB. The version 1 envelope contains a name (1–120 characters) and exactly one selected GraphHopper path with decoded LineString coordinates in longitude, latitude and optional elevation order, plus instructions. Maximum 50,000 positions.
+- HTTP 201 returns url and expiresAt (UTC). The QR encodes the HTTPS landing URL /r/{token}. The token is 32 random bytes encoded as 43 unpadded base64url characters.
+- GET /api/routes/{token} returns the original JSON or HTTP 404 for unknown and expired links. No route listing is available. Active storage is capped at 128 MiB and 1,000 transfers.
+- The landing page links to ridewing://import?url= followed by the percent-encoded HTTPS link. Self-hosted domains need no Apple association file.
+
+## Development
+
+Build the web assets before compiling Go because the binary embeds web/dist. Use Node 26, pnpm 12.31.0 and Go 1.27.
+
+```sh
+(cd web && pnpm install --frozen-lockfile && pnpm build)
+go test ./...
+go vet ./...
+DATA_DIR="$(mktemp -d)" go run .
+```
+
+The server uses the same two origin variables as Compose. The Docker build cross-compiles for the selected platform using pure Go SQLite.

@@ -1,0 +1,13 @@
+services:
+  planner:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?Set your HTTPS planner origin}
+      GRAPHHOPPER_URL: ${GRAPHHOPPER_URL:?Set the GraphHopper origin}
+      ROUTE_TTL: ${ROUTE_TTL:-15m}
+    volumes:
+      - transfers:/data
+volumes:
+  transfers:
