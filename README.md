@@ -62,7 +62,13 @@ DATA_DIR="$(mktemp -d)" pnpm start
 
 Run `pnpm format` to apply formatting. Vite+ uses `vite.config.mts` for both packages. Build before starting the server or running tests so the extension files exist in `web/dist`.
 
-Node executes TypeScript directly. The [app factory](server/src/app.ts) registers named Fastify plugins for configuration, request limits and transfer storage. The Maps and transfer endpoints run in separate scopes. Native SQLite uses the existing `routes.db` BLOB schema, SHA-256 token IDs and Unix-second expirations. Reuse the existing volume during upgrades and run a single replica. Closing Fastify stops cleanup and closes the database.
+Node executes TypeScript directly. The [app factory](server/src/app.ts) registers named Fastify plugins for configuration, request limits and transfer storage. The Maps and transfer endpoints run in separate scopes.
+
+- [Maps routes](server/src/routes/maps.ts) serve the local assets and forward allowed requests through the [GraphHopper proxy](server/src/graphhopper.ts).
+- [Transfer routes](server/src/routes/transfers.ts) validate uploads against the [schema](server/src/transfers/schema.ts) and serve the original JSON or the [iPhone landing page](server/src/transfers/landing.ts).
+- The [storage plugin](server/src/plugins/storage.ts) manages the database connection and cleanup timer. The [transfer store](server/src/transfers/store.ts) handles token generation, quotas and expiry.
+
+Native SQLite uses the existing `routes.db` BLOB schema, SHA-256 token IDs and Unix-second expirations. Reuse the existing volume during upgrades and run a single replica. Closing Fastify stops cleanup and closes the database.
 
 ## Deployment checks
 
