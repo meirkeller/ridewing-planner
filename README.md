@@ -56,6 +56,8 @@ go vet ./...
 DATA_DIR="$(mktemp -d)" go run .
 ```
 
+From `web/`, run `pnpm lint` and `pnpm format:check` for the same Vite+ checks as CI. Use `pnpm format` to apply formatting. Both tools use `web/vite.config.mts` and the project-local Vite+ dependency.
+
 The server uses the same two origin variables as Compose. The Docker build cross-compiles for the selected platform using pure Go SQLite.
 
 ## Deployment checks

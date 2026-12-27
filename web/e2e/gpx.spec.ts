@@ -88,13 +88,11 @@ test('dense tracks keep endpoints with at most 24 edit stops', async ({ page }) 
         { length: 200 },
         (_, i) => '<trkpt lat="' + (31 + i / 1000) + '" lon="' + (35 + (i % 2) / 1000) + '"/>',
     ).join('')
-    await page
-        .getByLabel('GPX file')
-        .setInputFiles({
-            name: 'big.gpx',
-            mimeType: 'application/gpx+xml',
-            buffer: Buffer.from('<gpx><trk><trkseg>' + data + '</trkseg></trk></gpx>'),
-        })
+    await page.getByLabel('GPX file').setInputFiles({
+        name: 'big.gpx',
+        mimeType: 'application/gpx+xml',
+        buffer: Buffer.from('<gpx><trk><trkseg>' + data + '</trkseg></trk></gpx>'),
+    })
     const link = await page.getByRole('link', { name: /Edit in planner/ }).getAttribute('href')
     const points = new URL(link!, page.url()).searchParams.getAll('point')
     expect(points).toHaveLength(24)

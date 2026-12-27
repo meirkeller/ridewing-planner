@@ -12,7 +12,7 @@ export interface RouteTransfer {
 
 export async function createRouteTransfer(name: string, path: Path): Promise<RouteTransfer> {
     // Maps adds a copy of each instruction's coordinates for rendering. Intervals already reference the full geometry.
-    const instructions = (path.instructions ?? []).map(({ points, ...instruction }) => instruction)
+    const instructions = (path.instructions ?? []).map(({ points: _points, ...instruction }) => instruction)
     const response = await fetch('/api/routes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

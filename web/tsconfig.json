@@ -14,12 +14,12 @@
         "strict": true,
         "target": "ES2019",
         "paths": {
-            "@/*": ["src/*"],
+            "@/*": ["src/*"]
         },
         "lib": ["ES2019", "dom", "dom.iterable"],
         "esModuleInterop": true,
         "resolveJsonModule": true,
         "skipLibCheck": true
     },
-    "include": ["./src/**/*", "./test/**/*"],
+    "include": ["./src/**/*", "./test/**/*"]
 }
